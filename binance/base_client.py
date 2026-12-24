@@ -9,6 +9,7 @@ import json
 import hmac
 import logging
 import time
+from decimal import Decimal
 from Crypto.PublicKey import RSA, ECC
 from Crypto.Hash import SHA256
 from Crypto.Signature import pkcs1_15, eddsa
@@ -566,7 +567,20 @@ class BaseClient:
         The encoding is done before the request is signed, because the signature is
         generated from the url-encoded value.
         """
-        return quote(json.dumps(value, separators=(",", ":"), default=str))
+
+        def plain(item):
+            # str() and json write small numbers as 1e-05, which Binance rejects
+            if isinstance(item, dict):
+                return {key: plain(val) for key, val in item.items()}
+            if isinstance(item, (list, tuple)):
+                return [plain(val) for val in item]
+            if isinstance(item, Decimal) or (
+                isinstance(item, float) and "e" in str(item)
+            ):
+                return format(Decimal(str(item)), "f")
+            return item
+
+        return quote(json.dumps(plain(value), separators=(",", ":"), default=str))
 
     @classmethod
     def _encode_cancel_lists(cls, params: Dict) -> Dict:

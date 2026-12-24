@@ -9,8 +9,9 @@ import hashlib
 import hmac
 import json
 import threading
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, unquote
 
 import pytest
 from Crypto.PublicKey import ECC
@@ -178,3 +179,11 @@ async def test_place_batch_order_with_private_key(server, method, is_async):
     order = _order(newClientOrderId="my-id")
     raw = await _send(is_async, server, method, client_kwargs, batchOrders=[order])
     assert json.loads(dict(parse_qsl(raw))["batchOrders"]) == [order]
+
+
+def test_small_numbers_are_not_sent_in_scientific_notation():
+    orders = [
+        {"quantity": 0.00001, "price": Decimal("0.0000001"), "stopPrice": 1.5},
+    ]
+    sent = json.loads(unquote(Client._encode_json_param(orders)))
+    assert sent == [{"quantity": "0.00001", "price": "0.0000001", "stopPrice": 1.5}]
