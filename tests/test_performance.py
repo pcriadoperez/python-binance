@@ -69,7 +69,7 @@ async def test_depth_event_not_formatted_when_debug_off(ws_logging_off):
 
 def test_ws_api_message_not_formatted_when_debug_off(ws_logging_off):
     api = WebsocketAPI(url="wss://test.url")
-    api._responses["1"] = Mock()
+    api._responses["1"] = Mock(done=Mock(return_value=False))
     msg = NeverFormatted(id="1", status=200, result={})
     with patch.object(api, "json_loads", return_value=msg):
         assert api._handle_message("{}") is None
