@@ -366,7 +366,7 @@ def test_trailing_stop_activation_price(name):
 def test_convert_ts_str_accepts_datetime():
     """#1557"""
     expected = 1512129600000
-    assert convert_ts_str(datetime(2017, 12, 1, 12)) == expected
+    assert convert_ts_str(datetime(2017, 12, 1, 12)) == expected  # noqa: DTZ001
     offset = timezone(timedelta(hours=2))
     assert convert_ts_str(datetime(2017, 12, 1, 14, tzinfo=offset)) == expected
     assert convert_ts_str("1 Dec 2017 12:00 UTC") == expected
