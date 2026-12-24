@@ -194,7 +194,10 @@ def test_small_numbers_are_not_sent_in_scientific_notation():
 
 # values that are changed by url encoding, and one that must stay a plus sign
 @is_async
-@pytest.mark.parametrize("value", ["a:b/c", "a b", "a+b", "a&b=c", "\u00e9", "~.-_"])
+@pytest.mark.parametrize(
+    "value",
+    ["a:b/c", "a b", "a+b", "a&b=c", "\u00e9", "~.-_", "50%25", "a%20&side=SELL"],
+)
 @pytest.mark.parametrize(
     "method,param",
     [

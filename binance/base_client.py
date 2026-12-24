@@ -23,6 +23,14 @@ from binance.ws.websocket_api import WebsocketAPI
 from .helpers import get_loop
 
 _ENCODED = re.compile("%[0-9A-Fa-f]{2}")
+# params that are url-encoded before the request is signed
+_PRE_ENCODED_PARAMS = (
+    "batchOrders",
+    "orders",
+    "orderidlist",
+    "origclientorderidlist",
+    "signature",
+)
 
 
 class BaseClient:
@@ -575,11 +583,14 @@ class BaseClient:
         """Percent-encode the parameters of a signed request
 
         Binance checks the signature against the encoded payload, so the string that is
-        signed has to be the string that is sent. Values that are already encoded, such
-        as the lists of batch requests and the signature itself, are kept.
+        signed has to be the string that is sent. The lists of batch requests and the
+        signature are encoded already. Any other value is always encoded: skipping one
+        because it contains e.g. "%20" would let its "&" add parameters to the request.
         """
         return "&".join(
-            f"{key}={value if _ENCODED.search(value) else quote(value, safe='')}"
+            f"{key}={value}"
+            if key in _PRE_ENCODED_PARAMS and _ENCODED.search(value)
+            else f"{key}={quote(value, safe='')}"
             for key, value in params
         )
 
