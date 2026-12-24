@@ -205,7 +205,7 @@ async def test_swap_id_async():
     with aioresponses() as m:
 
         def handler(url, **kwargs):
-            assert "x-cvBPrNm9" in kwargs["data"][0][1]
+            assert "x-cvBPrNm9" in kwargs["data"]
 
         url_pattern = re.compile(r"https://fapi\.binance\.com/fapi/v1/order")
         m.post(
@@ -370,7 +370,7 @@ async def test_coin_batch_id_async():
         clientAsync = AsyncClient(api_key="api_key", api_secret="api_secret")
 
         def handler(url, **kwargs):
-            assert "x-cvBPrNm9" in kwargs["data"][0][1]
+            assert "x-cvBPrNm9" in kwargs["data"]
 
         m.post(
             "https://dapi.binance.com/dapi/v1/batchOrders",
