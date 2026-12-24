@@ -1,5 +1,5 @@
 =================================
-Welcome to python-binance v1.0.27
+Welcome to python-binance v1.0.38
 =================================
 
 .. image:: https://img.shields.io/pypi/v/python-binance.svg
@@ -23,7 +23,7 @@ Welcome to python-binance v1.0.27
 
 This is an unofficial Python wrapper for the `Binance exchange REST API v3 <https://binance-docs.github.io/apidocs/spot/en>`_.
 
-If you came here looking for the `Binance exchange <https://accounts.binance.com/register?ref=PGDFCE46>`_ to purchase cryptocurrencies, then `go here <https://accounts.binance.com/register?ref=PGDFCE46>`_.
+If you came here looking for the `Binance exchange <https://accounts.binance.com/register?ref=CCXTCOM>`_ to purchase cryptocurrencies, then `go here <https://accounts.binance.com/register?ref=CCXTCOM>`_.
 If you want to automate interactions with Binance stick around.
 
 .. |ico1| image:: https://avatars.githubusercontent.com/u/31901609?s=48&v=4
@@ -63,8 +63,10 @@ Features
 
 - Implementation of all General, Market Data and Account endpoints.
 - Asyncio implementation
-- Testnet support for Spot, Futures and Vanilla Options
+- Demo trading support (by providing demo=True)
+- Testnet support for Spot, Futures and Vanilla Options (deprecated)
 - Simple handling of authentication include RSA and EDDSA keys
+- Verbose mode for inspecting requests (verbose=True)
 - No need to generate timestamps yourself, the wrapper does it for you
 - RecvWindow sent by default
 - Response exception handling
@@ -98,7 +100,7 @@ converted to use Asynchronous Context Managers. See examples in the Async sectio
 Quick Start
 -----------
 
-`Register an account with Binance <https://accounts.binance.com/register?ref=PGDFCE46>`_.
+`Register an account with Binance <https://accounts.binance.com/register?ref=CCXTCOM>`_.
 
 `Generate an API Key <https://www.binance.com/en/my/settings/api-management>`_ and assign relevant permissions.
 
@@ -164,6 +166,18 @@ pass `testnet=True` when creating the client.
 
     # fetch weekly klines since it listed
     klines = client.get_historical_klines("NEOBTC", Client.KLINE_INTERVAL_1WEEK, "1 Jan, 2017")
+
+    # create conditional order using the dedicated method
+    algo_order = client.futures_create_algo_order(symbol="LTCUSDT", side="BUY", type="STOP_MARKET", quantity=0.1, triggerPrice = 120)
+
+    # create conditional order using the create_order method (will redirect to the algoOrder as well)
+    order2 = await client.futures_create_order(symbol="LTCUSDT", side="BUY", type="STOP_MARKET", quantity=0.1, triggerPrice = 120)
+
+    # cancel algo/conditional order
+    cancel2 = await client.futures_cancel_algo_order(orderId=order2["orderId"], symbol="LTCUSDT")
+
+    # fetch open algo/conditional orders
+    open_orders = await client.futures_get_open_algo_orders(symbol="LTCUSDT")
 
     # create order through websockets
     order_ws = client.ws_create_order( symbol="LTCUSDT", side="BUY", type="MARKET", quantity=0.1)
@@ -253,6 +267,7 @@ for more information.
         # fetch weekly klines since it listed
         klines = await client.get_historical_klines("NEOBTC", Client.KLINE_INTERVAL_1WEEK, "1 Jan, 2017")
 
+
         # create order through websockets
         order_ws = await client.ws_create_order( symbol="LTCUSDT", side="BUY", type="MARKET", quantity=0.1)
 
@@ -294,6 +309,27 @@ Orjson support
 Python-binance also supports `orjson` for parsing JSON since it is much faster than the builtin library. This is especially important when using websockets because some exchanges return big messages that need to be parsed and dispatched as quickly as possible.
 
 However, `orjson` is not enabled by default because it is not supported by every python interpreter. If you want to opt-in, you just need to install it (`pip install orjson`) on your local environment. Python-binance will detect the installion and pick it up automatically.
+
+LLM & AI Agent Support
+----------------------
+
+This library includes resources to help AI coding assistants (Claude Code, Cursor, Copilot, etc.):
+
+- ``llms.txt`` — Concise library overview for LLMs (`llmstxt.org <https://llmstxt.org>`_ standard)
+- ``llms-full.txt`` — Complete API reference for LLMs (all 797+ methods with signatures and parameters)
+- ``.agents/skills/python-binance/`` — Agent Skill (works with any `Agent Skills <https://agentskills.io>`_ compatible tool)
+- ``generate_llms_txt.py`` — Script to regenerate the LLM files after library updates
+
+**Install the agent skill** into any project or globally with `npx skills <https://www.npmjs.com/package/skills>`_
+(works with Claude Code, Cursor, Copilot, Gemini CLI, Goose, Roo Code, and 30+ other agents):
+
+.. code:: bash
+
+    # Install into the current project
+    npx -y skills add sammchardy/python-binance
+
+    # Install globally (available in all projects)
+    npx -y skills add sammchardy/python-binance --global
 
 Star history
 ------------

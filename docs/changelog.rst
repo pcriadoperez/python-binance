@@ -1,5 +1,155 @@
 Changelog
+
+v1.0.38 - 2026-12-09
+^^^^^^^^^^^^^^^^^^^^
+
+**Added**
+
+- feat: spot endpoints for execution rules, reference price, historical block trades, my filters, order amendments, amend keep priority and OPO/OPOCO order lists (REST and WebSocket API)
+- feat: spot WebSocket API session methods (``ws_session_logon``, ``ws_session_status``, ``ws_session_logout``, ``ws_session_subscriptions``) and ``ws_get_all_order_lists``
+- feat: COIN-M futures algo (conditional) orders and COIN-M futures WebSocket API (``ws_futures_coin_*``)
+- feat: USD-M futures ``futures_v1_get_trading_schedule``, ``futures_v3_get_account`` and ``futures_v1_post_stock_contract``
+- feat: new portfolio margin, portfolio margin pro, options, margin, wallet, simple earn, algo and sub-account endpoints from the 2026 Binance changelogs (see Endpoints.md)
+- feat: new streams: spot block trade, reference price, average price and rolling window tickers; futures liquidation orders, composite index, asset index and trading session; COIN-M index price and mark price klines
+- feat: ``user_socket(filter=...)`` for user data stream subscription filters and ``kline_socket(timezone_offset=...)``
+- feat: async versions of all methods that only existed on the sync client
+
+**Fixed**
+
+- fix: ``options_bill`` used POST instead of GET
+- fix: ``index_price_socket`` subscribed to the retired ``<pair>@indexPrice@1s`` stream
+- fix: ``coin_futures_user_socket`` ignored demo and testnet
+- fix: stock contract endpoints returning plain text ``SUCCESS`` raised an invalid response error
+- fix: ``futures_coin_accout_order_history_download_link`` typo, the correctly spelled ``futures_coin_account_order_history_download_link`` is now available (old name kept as alias)
+- chore: CI lint job on Python 3.12, pin ``aioresponses`` on Python 3.8, fix ruff and pyright errors
+
+v1.0.37 - 2026-06-08
+^^^^^^^^^^^^^^^^^^^^
+
+**Added**
+- minor ids adustments
+
+v1.0.36 - 2026-03-24
+^^^^^^^^^^^^^^^^^^^^
+
+**Added**
+- feat: USD-M futures WebSocket URL category support #1684
+
+**Fixed**
+- fix: propagate connection errors to subscription queues #1681
+
+v1.0.35 - 2026-02-16
+^^^^^^^^^^^^^^^^^^^^
+
+**Added**
+
+- chore: normalize package name by @carlosmiei in https://github.com/sammchardy/python-binance/pull/1653
+- feat: upgrade margin socket to use websocket api by @pcriadoperez in https://github.com/sammchardy/python-binance/pull/1670
+- feat: Update futures algo order API with new TP/SL parameters by @paul-lestyo in https://github.com/sammchardy/python-binance/pull/1672
+
+**Fixed**
+- fix: reconnects for websocket connection closed ok and ws-api by @pcriadoperez in https://github.com/sammchardy/python-binance/pull/1655
+
+v1.0.34 - 2025-12-16
+^^^^^^^^^^^^^^^^^^^^
+
+**Added**
+- verbose mode for inspecting requests (verbose=True) (#1642)
+- feat: add support for rpi orders (#1644)
+- feat: update futures ticker endpoint to v2 (#1650)
+- feat: add support for websocket algo orders (#1646)
+- docs: add missing doc references from async client (#1651)
+
+**Fixed**
+
+- fix: remove duplicate import and replace type() with isinstance() (#1623)
+- fix(client): use proper exception instead of assert for US endpoints (#1641)
+
+v1.0.33 - 2025-12-06
+^^^^^^^^^^^^^^^^^^^^
+
+**Fixed**
+
+- fix: reconnect keep alive (#1637)
+
+**Added**
+
+- moved conditional orders to the new futures algo serivce (#1639)
+
+v1.0.32 - 2025-11-03
+^^^^^^^^^^^^^^^^^^^^
+
+**Fixed**
+
+-  signature encoding for non-ascii symbols in both private and public endpoints (#1619)
+
+
+v1.0.30 - 2025-10-14
+^^^^^^^^^^^^^^^^^^^^
 =========
+
+v1.0.31 - 2025-10-29
+^^^^^^^^^^^^^^^^^^^^
+
+**Fixed**
+
+- fix signature encoding for non-ascii symbols (#1612), eg: 币安人生USDT
+
+
+v1.0.30 - 2025-10-14
+^^^^^^^^^^^^^^^^^^^^
+
+**Fixed**
+
+- Set default limit=None for futures_historical_klines* (fetch full range by default) (#1607)
+- fixed a typo in a method name (#1605)
+- all links updated (#1600)
+- throw readloopclosed error if trying to connect once read loop is already closed (#1593)
+- ensure spot v3 version (#1587
+
+
+**Added**
+- Demo trading
+- websocket userdatastream.signature support, deprecate listenkey for spot market
+
+
+v1.0.28 - 2025-02-27
+^^^^^^^^^^^^^^^^^^^^
+
+**Added**
+
+- Add `papi_get_rate_limit`
+- Add docs for `create_oco_order`
+- Add `uiKlines` support
+- Add options websocket market streams
+- Add dozens of missing endpoints
+
+v1.0.29 - 2025-05-19
+^^^^^^^^^^^^^^^^^^^^
+
+**Fixed**
+
+- Ws tesnet spot URLs update
+
+
+v1.0.28 - 2025-02-27
+^^^^^^^^^^^^^^^^^^^^
+
+**Added**
+
+- Add `papi_get_rate_limit`
+- Add docs for `create_oco_order`
+- Add `uiKlines` support
+- Add options websocket market streams
+- Add dozens of missing endpoints
+
+
+**Fixed**
+
+- Ws API not allowing more than 100 requests
+- Return empty json instead of throwing error on empty response
+- Json_dumps when using orjson
+
 
 v1.0.27 - 2024-12-31
 ^^^^^^^^^^^^^^^^^^^^

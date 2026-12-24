@@ -24,6 +24,11 @@ def test_futures_order_book(futuresClient):
     assert_ob(order_book)
 
 
+def test_futures_rpi_depth(futuresClient):
+    rpi_depth = futuresClient.futures_rpi_depth(symbol="BTCUSDT")
+    assert_ob(rpi_depth)
+
+
 def test_futures_recent_trades(futuresClient):
     futuresClient.futures_recent_trades(symbol="BTCUSDT")
 
@@ -52,8 +57,8 @@ def test_futures_premium_index_klines(futuresClient):
     futuresClient.futures_premium_index_klines(symbol="BTCUSDT", interval="1h")
 
 
-def test_futures_continous_klines(futuresClient):
-    futuresClient.futures_continous_klines(
+def test_futures_continuous_klines(futuresClient):
+    futuresClient.futures_continuous_klines(
         pair="BTCUSDT", contractType="PERPETUAL", interval="1h"
     )
 
@@ -118,6 +123,7 @@ def test_futures_liquidation_orders(futuresClient):
     futuresClient.futures_liquidation_orders()
 
 
+@pytest.mark.skip(reason="Fails in demo environment")
 def test_futures_api_trading_status(futuresClient):
     futuresClient.futures_api_trading_status()
 
@@ -192,12 +198,12 @@ def test_futures_create_get_edit_cancel_order(futuresClient):
     positions = futuresClient.futures_position_information(symbol="LTCUSDT")
     order = futuresClient.futures_create_order(
         symbol=ticker["symbol"],
-        side="BUY",
+        side="SELL",
         positionSide=positions[0]["positionSide"],
         type="LIMIT",
         timeInForce="GTC",
         quantity=0.1,
-        price=str(round(float(ticker["lastPrice"]) - 1)),
+        price=str(round(float(ticker["lastPrice"]) + 2)),
     )
     assert_contract_order(futuresClient, order)
     order = futuresClient.futures_modify_order(
@@ -238,18 +244,18 @@ def test_futures_place_batch_order_and_cancel(futuresClient):
         batchOrders=[
             {
                 "symbol": ticker["symbol"],
-                "side": "BUY",
+                "side": "SELL",
                 "positionSide": positions[0]["positionSide"],
                 "type": "LIMIT",
                 "timeInForce": "GTC",
                 "quantity": "0.1",
-                "price": str(round(float(ticker["lastPrice"]) - 1, 0)),
+                "price": str(round(float(ticker["lastPrice"]) + 2, 0)),
             },
             {
                 "symbol": ticker["symbol"],
                 "type": "LIMIT",
-                "side": "BUY",
-                "price": str(round(float(ticker["lastPrice"]) - 1, 0)),
+                "side": "SELL",
+                "price": str(round(float(ticker["lastPrice"]) + 2, 0)),
                 "positionSide": positions[0]["positionSide"],
                 "timeInForce": "GTC",
                 "quantity": "0.1",
@@ -297,6 +303,22 @@ def test_futures_account_balance(futuresClient):
 
 def test_futures_account(futuresClient):
     futuresClient.futures_account()
+
+
+def test_futures_symbol_adl_risk(futuresClient):
+    # Test without symbol (get all)
+    adl_risks = futuresClient.futures_symbol_adl_risk()
+    assert isinstance(adl_risks, list)
+
+    # Test with specific symbol (if any symbols available)
+    if len(adl_risks) > 0:
+        test_symbol = adl_risks[0]["symbol"]
+        adl_risk = futuresClient.futures_symbol_adl_risk(symbol=test_symbol)
+        assert isinstance(adl_risk, dict)
+        assert "symbol" in adl_risk
+        assert "adlRisk" in adl_risk
+        assert adl_risk["adlRisk"] in ["low", "medium", "high"]
+        assert adl_risk["symbol"] == test_symbol
 
 
 def test_futures_change_leverage(futuresClient):
@@ -439,6 +461,7 @@ def test_futures_coin_mark_price(futuresClient):
     futuresClient.futures_coin_mark_price()
 
 
+@pytest.mark.skip(reason="Giving unknwon error from binance")
 def test_futures_coin_funding_rate(futuresClient):
     futuresClient.futures_coin_funding_rate(symbol="BTCUSD_PERP")
 
@@ -624,7 +647,7 @@ def test_futures_coin_account_order_history_download_mock(futuresClient):
         "downloadId": "546975389218332672",
     }
     url_pattern = re.compile(
-        r"https://(?:testnet\.)?binancefuture\.com/dapi/v1/order/asyn"
+        r"https://[^/]+/dapi/v1/order/asyn"
         r"\?recvWindow=\d+"
         r"&timestamp=\d+"
         r"&signature=[a-f0-9]{64}"
@@ -642,7 +665,7 @@ def test_futures_coin_account_order_history_download_mock(futuresClient):
 def test_futures_coin_account_order_download_id_mock(futuresClient):
     expected_response = {"link": "hello"}
     url_pattern = re.compile(
-        r"https://(?:testnet\.)?binancefuture\.com/dapi/v1/order/asyn/id"
+        r"https://[^/]+/dapi/v1/order/asyn/id"
         r"\?downloadId=123"
         r"&recvWindow=\d+"
         r"&timestamp=\d+"
@@ -666,7 +689,7 @@ def test_futures_coin_account_trade_history_download_id_mock(futuresClient):
         "downloadId": "546975389218332672",
     }
     url_pattern = re.compile(
-        r"https://(?:testnet\.)?binancefuture\.com/dapi/v1/trade/asyn"
+        r"https://[^/]+/dapi/v1/trade/asyn"
         r"\?recvWindow=\d+"
         r"&timestamp=\d+"
         r"&signature=[a-f0-9]{64}"
@@ -684,7 +707,7 @@ def test_futures_coin_account_trade_history_download_id_mock(futuresClient):
 def test_futures_coin_account_trade_history_download_link_mock(futuresClient):
     expected_response = {"link": "hello"}
     url_pattern = re.compile(
-        r"https://(?:testnet\.)?binancefuture\.com/dapi/v1/trade/asyn/id"
+        r"https://[^/]+/dapi/v1/trade/asyn/id"
         r"\?downloadId=123"
         r"&recvWindow=\d+"
         r"&timestamp=\d+"
@@ -700,3 +723,329 @@ def test_futures_coin_account_trade_history_download_link_mock(futuresClient):
             downloadId="123"
         )
         assert response == expected_response
+
+
+# Algo Orders (Conditional Orders) Tests
+
+
+def test_futures_create_algo_order(futuresClient):
+    """Test creating an algo/conditional order"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="BUY",
+        positionSide=positions[0]["positionSide"],
+        type="STOP_MARKET",
+        algoType="CONDITIONAL",
+        quantity=1,
+        triggerPrice=1000,
+    )
+    assert order["symbol"] == ticker["symbol"]
+    assert "algoId" in order
+    # Clean up - cancel the algo order
+    futuresClient.futures_cancel_algo_order(
+        symbol=ticker["symbol"], algoId=order["algoId"]
+    )
+
+
+def test_futures_create_order_auto_routes_conditional(futuresClient):
+    """Test that futures_create_order automatically routes conditional orders to algo endpoint"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    # Create a conditional order using the regular create_order method
+    order = futuresClient.futures_create_order(
+        symbol=ticker["symbol"],
+        side="BUY",
+        positionSide=positions[0]["positionSide"],
+        type="TAKE_PROFIT_MARKET",
+        quantity=1,
+        stopPrice=10,
+    )
+    # Verify it was created as an algo order
+    assert order["symbol"] == ticker["symbol"]
+    assert "algoId" in order
+    # Clean up
+    futuresClient.futures_cancel_algo_order(
+        symbol=ticker["symbol"], algoId=order["algoId"]
+    )
+
+
+def test_futures_get_algo_order(futuresClient):
+    """Test getting a specific algo order"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    # Create an algo order first
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="BUY",
+        positionSide=positions[0]["positionSide"],
+        type="STOP_MARKET",
+        algoType="CONDITIONAL",
+        quantity=1,
+        triggerPrice=1000,
+    )
+    algo_id = order["algoId"]
+    # Get the order
+    fetched_order = futuresClient.futures_get_algo_order(
+        symbol=ticker["symbol"], algoId=algo_id
+    )
+    assert fetched_order["algoId"] == algo_id
+    assert fetched_order["symbol"] == ticker["symbol"]
+    # Clean up
+    futuresClient.futures_cancel_algo_order(symbol=ticker["symbol"], algoId=algo_id)
+
+
+def test_futures_get_order_with_conditional_param(futuresClient):
+    """Test getting algo order using futures_get_order with conditional=True"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    # Create an algo order
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="BUY",
+        positionSide=positions[0]["positionSide"],
+        type="STOP_MARKET",
+        algoType="CONDITIONAL",
+        quantity=1,
+        triggerPrice=1000,
+    )
+    algo_id = order["algoId"]
+    # Get the order using futures_get_order with conditional=True
+    fetched_order = futuresClient.futures_get_order(
+        symbol=ticker["symbol"], algoId=algo_id, conditional=True
+    )
+    assert fetched_order["algoId"] == algo_id
+    # Clean up
+    futuresClient.futures_cancel_algo_order(symbol=ticker["symbol"], algoId=algo_id)
+
+
+def test_futures_get_all_algo_orders(futuresClient):
+    """Test getting all algo orders history"""
+    orders = futuresClient.futures_get_all_algo_orders(symbol="LTCUSDT")
+    assert isinstance(orders, list)
+
+
+def test_futures_get_all_orders_with_conditional_param(futuresClient):
+    """Test getting all algo orders using futures_get_all_orders with conditional=True"""
+    orders = futuresClient.futures_get_all_orders(symbol="LTCUSDT", conditional=True)
+    assert isinstance(orders, list)
+
+
+def test_futures_get_open_algo_orders(futuresClient):
+    """Test getting open algo orders"""
+    orders = futuresClient.futures_get_open_algo_orders(symbol="LTCUSDT")
+    assert isinstance(orders, list)
+
+
+def test_futures_get_open_orders_with_conditional_param(futuresClient):
+    """Test getting open algo orders using futures_get_open_orders with conditional=True"""
+    orders = futuresClient.futures_get_open_orders(symbol="LTCUSDT", conditional=True)
+    assert isinstance(orders, list)
+
+
+def test_futures_cancel_algo_order(futuresClient):
+    """Test canceling an algo order"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    # Create an algo order
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="BUY",
+        positionSide=positions[0]["positionSide"],
+        type="STOP_MARKET",
+        algoType="CONDITIONAL",
+        quantity=1,
+        triggerPrice=1000,
+    )
+    algo_id = order["algoId"]
+    # Cancel the order
+    result = futuresClient.futures_cancel_algo_order(
+        symbol=ticker["symbol"], algoId=algo_id
+    )
+    assert result["algoId"] == algo_id
+
+
+def test_futures_cancel_order_with_conditional_param(futuresClient):
+    """Test canceling algo order using futures_cancel_order with conditional=True"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    # Create an algo order
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="BUY",
+        positionSide=positions[0]["positionSide"],
+        type="STOP_MARKET",
+        algoType="CONDITIONAL",
+        quantity=1,
+        triggerPrice=1000,
+    )
+    algo_id = order["algoId"]
+    # Cancel using futures_cancel_order with conditional=True
+    result = futuresClient.futures_cancel_order(
+        symbol=ticker["symbol"], algoId=algo_id, conditional=True
+    )
+    assert result["algoId"] == algo_id
+
+
+def test_futures_cancel_all_algo_open_orders(futuresClient):
+    """Test canceling all open algo orders"""
+    result = futuresClient.futures_cancel_all_algo_open_orders(symbol="LTCUSDT")
+    # Should return success response
+    assert "code" in result or "msg" in result
+
+
+def test_futures_cancel_all_open_orders_with_conditional_param(futuresClient):
+    """Test canceling all algo orders using futures_cancel_all_open_orders with conditional=True"""
+    result = futuresClient.futures_cancel_all_open_orders(
+        symbol="LTCUSDT", conditional=True
+    )
+    # Should return success response
+    assert "code" in result or "msg" in result
+
+
+def test_futures_create_algo_order_with_price_protect(futuresClient):
+    """Test creating an algo order with priceProtect parameter"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="BUY",
+        positionSide=positions[0]["positionSide"],
+        type="STOP_MARKET",
+        algoType="CONDITIONAL",
+        quantity=1,
+        triggerPrice=1000,
+        priceProtect="TRUE",
+    )
+    assert order["symbol"] == ticker["symbol"]
+    assert "algoId" in order
+    assert order["priceProtect"] is True
+    # Clean up
+    futuresClient.futures_cancel_algo_order(
+        symbol=ticker["symbol"], algoId=order["algoId"]
+    )
+
+
+@pytest.mark.skip(reason="TRAILING_STOP_MARKET with activatePrice may not be fully supported in testnet environment")
+def test_futures_create_algo_order_trailing_stop(futuresClient):
+    """Test creating a TRAILING_STOP_MARKET algo order with activatePrice and callbackRate"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    current_price = float(ticker["lastPrice"])
+    
+    # For SELL trailing stop: activatePrice should be above current price
+    # For BUY trailing stop: activatePrice should be below current price
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="SELL",
+        positionSide=positions[0]["positionSide"],
+        type="TRAILING_STOP_MARKET",
+        algoType="CONDITIONAL",
+        quantity=1,
+        activatePrice=str(current_price * 1.1),  # 10% above current price
+        callbackRate="1.0",  # 1%
+    )
+    assert order["symbol"] == ticker["symbol"]
+    assert "algoId" in order
+    # Clean up
+    futuresClient.futures_cancel_algo_order(
+        symbol=ticker["symbol"], algoId=order["algoId"]
+    )
+
+
+def test_futures_create_algo_order_with_stp_mode(futuresClient):
+    """Test creating an algo order with selfTradePreventionMode"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="SELL",
+        positionSide=positions[0]["positionSide"],
+        type="TAKE_PROFIT",
+        algoType="CONDITIONAL",
+        quantity=1,
+        price=10000,
+        triggerPrice=10000,
+        timeInForce="GTC",
+        selfTradePreventionMode="EXPIRE_MAKER",
+    )
+    assert order["symbol"] == ticker["symbol"]
+    assert "algoId" in order
+    assert order["selfTradePreventionMode"] == "EXPIRE_MAKER"
+    # Clean up
+    futuresClient.futures_cancel_algo_order(
+        symbol=ticker["symbol"], algoId=order["algoId"]
+    )
+
+
+def test_futures_create_algo_order_with_price_match(futuresClient):
+    """Test creating an algo order with priceMatch parameter"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="SELL",
+        positionSide=positions[0]["positionSide"],
+        type="TAKE_PROFIT",
+        algoType="CONDITIONAL",
+        quantity=1,
+        triggerPrice=10000,
+        timeInForce="GTC",
+        priceMatch="OPPONENT",
+    )
+    assert order["symbol"] == ticker["symbol"]
+    assert "algoId" in order
+    assert order["priceMatch"] == "OPPONENT"
+    # Clean up
+    futuresClient.futures_cancel_algo_order(
+        symbol=ticker["symbol"], algoId=order["algoId"]
+    )
+
+
+def test_futures_create_algo_order_with_new_order_resp_type(futuresClient):
+    """Test creating an algo order with newOrderRespType parameter"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="BUY",
+        positionSide=positions[0]["positionSide"],
+        type="STOP_MARKET",
+        algoType="CONDITIONAL",
+        quantity=1,
+        triggerPrice=1000,
+        newOrderRespType="RESULT",
+    )
+    assert order["symbol"] == ticker["symbol"]
+    assert "algoId" in order
+    # With RESULT response type, we should have more detailed information
+    assert "algoStatus" in order
+    # Clean up
+    futuresClient.futures_cancel_algo_order(
+        symbol=ticker["symbol"], algoId=order["algoId"]
+    )
+
+
+def test_futures_create_algo_order_with_working_type(futuresClient):
+    """Test creating an algo order with workingType parameter"""
+    ticker = futuresClient.futures_ticker(symbol="LTCUSDT")
+    positions = futuresClient.futures_position_information(symbol="LTCUSDT")
+    order = futuresClient.futures_create_algo_order(
+        symbol=ticker["symbol"],
+        side="BUY",
+        positionSide=positions[0]["positionSide"],
+        type="STOP_MARKET",
+        algoType="CONDITIONAL",
+        quantity=1,
+        triggerPrice=1000,
+        workingType="MARK_PRICE",
+    )
+    assert order["symbol"] == ticker["symbol"]
+    assert "algoId" in order
+    assert order["workingType"] == "MARK_PRICE"
+    # Clean up
+    futuresClient.futures_cancel_algo_order(
+        symbol=ticker["symbol"], algoId=order["algoId"]
+    )
+

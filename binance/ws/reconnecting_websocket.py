@@ -15,9 +15,9 @@ except ImportError:
     pass
 
 try:
-    from websockets.exceptions import ConnectionClosedError  # type: ignore
+    from websockets.exceptions import ConnectionClosedError, ConnectionClosedOK  # type: ignore
 except ImportError:
-    from websockets import ConnectionClosedError  # type: ignore
+    from websockets import ConnectionClosedError, ConnectionClosedOK  # type: ignore
 
 
 Proxy = None
@@ -36,6 +36,7 @@ from binance.exceptions import (
     BinanceWebsocketClosed,
     BinanceWebsocketUnableToConnect,
     BinanceWebsocketQueueOverflow,
+    ReadLoopClosed,
 )
 from binance.helpers import get_loop
 from binance.ws.constants import WSListenerState
@@ -47,7 +48,6 @@ class ReconnectingWebsocket:
     MIN_RECONNECT_WAIT = 0.1
     TIMEOUT = 10
     NO_MESSAGE_RECONNECT_TIMEOUT = 60
-    MAX_QUEUE_SIZE = 100
 
     def __init__(
         self,
@@ -57,6 +57,7 @@ class ReconnectingWebsocket:
         is_binary: bool = False,
         exit_coro=None,
         https_proxy: Optional[str] = None,
+        max_queue_size: int = 100,
         **kwargs,
     ):
         self._loop = get_loop()
@@ -75,10 +76,15 @@ class ReconnectingWebsocket:
         self._handle_read_loop = None
         self._https_proxy = https_proxy
         self._ws_kwargs = kwargs
+        self.max_queue_size = max_queue_size
 
-    def json_dumps(self, msg):
+    async def _propagate_error(self, error_msg: dict):
+        """Put error message on the main queue. Subclasses can override to propagate elsewhere."""
+        await self._queue.put(error_msg)
+
+    def json_dumps(self, msg) -> str:
         if orjson:
-            return orjson.dumps(msg)
+            return orjson.dumps(msg).decode("utf-8")
         return json.dumps(msg)
 
     def json_loads(self, msg):
@@ -203,27 +209,33 @@ class ReconnectingWebsocket:
                         res = self._handle_message(res)
                         self._log.debug(f"Received message: {res}")
                         if res:
-                            if self._queue.qsize() < self.MAX_QUEUE_SIZE:
+                            if self._queue.qsize() < self.max_queue_size:
                                 await self._queue.put(res)
                             else:
                                 raise BinanceWebsocketQueueOverflow(
-                                    f"Message queue size {self._queue.qsize()} exceeded maximum {self.MAX_QUEUE_SIZE}"
+                                    f"Message queue size {self._queue.qsize()} exceeded maximum {self.max_queue_size}"
                                 )
                 except asyncio.TimeoutError:
                     self._log.debug(f"no message in {self.TIMEOUT} seconds")
                     # _no_message_received_reconnect
                 except asyncio.CancelledError as e:
                     self._log.debug(f"_read_loop cancelled error {e}")
+                    await self._propagate_error({
+                        "e": "error",
+                        "type": f"{e.__class__.__name__}",
+                        "m": f"{e}",
+                    })
                     break
                 except (
                     asyncio.IncompleteReadError,
                     gaierror,
                     ConnectionClosedError,
+                    ConnectionClosedOK,
                     BinanceWebsocketClosed,
                 ) as e:
                     # reports errors and continue loop
                     self._log.error(f"{e.__class__.__name__} ({e})")
-                    await self._queue.put({
+                    await self._propagate_error({
                         "e": "error",
                         "type": f"{e.__class__.__name__}",
                         "m": f"{e}",
@@ -234,13 +246,15 @@ class ReconnectingWebsocket:
                     Exception,
                 ) as e:
                     # reports errors and break the loop
-                    self._log.error(f"Unknown exception ({e})")
-                    await self._queue.put({
+                    self._log.error(f"Unknown exception: {e.__class__.__name__} ({e})")
+                    await self._propagate_error({
                         "e": "error",
                         "type": e.__class__.__name__,
                         "m": f"{e}",
                     })
                     break
+        except Exception as e:
+            self._log.error(f"Unknown exception: {e.__class__.__name__} ({e})")
         finally:
             self._handle_read_loop = None  # Signal the coro is stopped
             self._reconnects = 0
@@ -266,6 +280,10 @@ class ReconnectingWebsocket:
     async def recv(self):
         res = None
         while not res:
+            if not self._handle_read_loop:
+                raise ReadLoopClosed(
+                    "Read loop has been closed, please reset the websocket connection and listen to the message error."
+                )
             try:
                 res = await asyncio.wait_for(self._queue.get(), timeout=self.TIMEOUT)
             except asyncio.TimeoutError:

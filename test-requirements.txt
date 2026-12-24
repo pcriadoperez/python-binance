@@ -4,8 +4,11 @@ pytest-asyncio
 pytest-cov
 pytest-xdist
 pytest-rerunfailures
+pytest-timeout
 requests-mock
 tox
 setuptools
-aioresponses
+aioresponses<0.7.9; python_version < "3.9"
+aioresponses; python_version >= "3.9"
 pre-commit
+orjson

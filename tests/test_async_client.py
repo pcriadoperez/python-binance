@@ -1,7 +1,12 @@
 import pytest
+import sys
 
 from binance.async_client import AsyncClient
 from .conftest import proxy, api_key, api_secret, testnet
+from binance.exceptions import BinanceAPIException, BinanceRequestException
+from aiohttp import ClientResponse, hdrs
+from aiohttp.helpers import TimerNoop
+from yarl import URL
 
 pytestmark = [pytest.mark.asyncio]
 
@@ -60,6 +65,10 @@ async def test_get_klines(clientAsync):
     await clientAsync.get_klines(symbol="BTCUSDT", interval="1d")
 
 
+async def test_get_uiklines(clientAsync):
+    await clientAsync.get_ui_klines(symbol="BTCUSDT", interval="1d")
+
+
 async def test_futures_mark_price_klines(clientAsync):
     await clientAsync.futures_mark_price_klines(symbol="BTCUSDT", interval="1h")
 
@@ -116,6 +125,7 @@ async def test_get_system_status(clientAsync):
 # User Stream Endpoints
 
 
+@pytest.mark.skip(reason="Testnet returns 410 Gone")
 async def test_stream_get_listen_key_and_close(clientAsync):
     listen_key = await clientAsync.stream_get_listen_key()
     await clientAsync.stream_close(listen_key)
@@ -129,71 +139,85 @@ async def test_stream_get_listen_key_and_close(clientAsync):
 #########################
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_order_book(clientAsync):
     await clientAsync.ws_get_order_book(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_recent_trades(clientAsync):
     await clientAsync.ws_get_recent_trades(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_historical_trades(clientAsync):
     await clientAsync.ws_get_historical_trades(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_aggregate_trades(clientAsync):
     await clientAsync.ws_get_aggregate_trades(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_klines(clientAsync):
     await clientAsync.ws_get_klines(symbol="BTCUSDT", interval="1m")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_uiKlines(clientAsync):
     await clientAsync.ws_get_uiKlines(symbol="BTCUSDT", interval="1m")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_avg_price(clientAsync):
     await clientAsync.ws_get_avg_price(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_ticker(clientAsync):
     ticker = await clientAsync.ws_get_ticker(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_trading_day_ticker(clientAsync):
     await clientAsync.ws_get_trading_day_ticker(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_symbol_ticker_window(clientAsync):
     await clientAsync.ws_get_symbol_ticker_window(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_symbol_ticker(clientAsync):
     await clientAsync.ws_get_symbol_ticker(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_orderbook_ticker(clientAsync):
     await clientAsync.ws_get_orderbook_ticker(symbol="BTCUSDT")
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_ping(clientAsync):
     await clientAsync.ws_ping()
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_time(clientAsync):
     await clientAsync.ws_get_time()
 
 
+@pytest.mark.skipif(sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+")
 async def test_ws_get_exchange_info(clientAsync):
     await clientAsync.ws_get_exchange_info(symbol="BTCUSDT")
 
+
 @pytest.mark.skip(reason="can't test margin endpoints")
 async def test_margin_next_hourly_interest_rate(clientAsync):
-    await clientAsync.margin_next_hourly_interest_rate(
-        assets="BTC",
-        isIsolated="FALSE"
-    )
+    await clientAsync.margin_next_hourly_interest_rate(assets="BTC", isIsolated="FALSE")
+
 
 @pytest.mark.skip(reason="can't test margin endpoints")
 async def test_margin_interest_history(clientAsync):
@@ -201,15 +225,13 @@ async def test_margin_interest_history(clientAsync):
         asset="BTC",
     )
 
+
 @pytest.mark.skip(reason="can't test margin endpoints")
 async def test_margin_borrow_repay(clientAsync):
     await clientAsync.margin_borrow_repay(
-        asset="BTC",
-        amount=0.1,
-        isIsolated="FALSE",
-        symbol="BTCUSDT",
-        type="BORROW"
+        asset="BTC", amount=0.1, isIsolated="FALSE", symbol="BTCUSDT", type="BORROW"
     )
+
 
 @pytest.mark.skip(reason="can't test margin endpoints")
 async def test_margin_get_borrow_repay_records(clientAsync):
@@ -218,11 +240,13 @@ async def test_margin_get_borrow_repay_records(clientAsync):
         isolatedSymbol="BTCUSDT",
     )
 
+
 @pytest.mark.skip(reason="can't test margin endpoints")
 async def test_margin_interest_rate_history(clientAsync):
     await clientAsync.margin_interest_rate_history(
         asset="BTC",
     )
+
 
 @pytest.mark.skip(reason="can't test margin endpoints")
 async def test_margin_max_borrowable(clientAsync):
@@ -239,6 +263,7 @@ async def test_time_unit_microseconds():
     assert len(str(micro_trades[0]["time"])) >= 16, (
         "Time should be in microseconds (16+ digits)"
     )
+    await micro_client.close_connection()
 
 
 async def test_time_unit_milloseconds():
@@ -249,3 +274,43 @@ async def test_time_unit_milloseconds():
     assert len(str(milli_trades[0]["time"])) == 13, (
         "Time should be in milliseconds (13 digits)"
     )
+    await milli_client.close_connection()
+
+
+async def test_handle_response(clientAsync):
+    # Create base response object
+    mock_response = ClientResponse(
+        "GET",
+        URL("http://test.com"),
+        request_info=None,
+        writer=None,
+        continue100=None,
+        timer=TimerNoop(),
+        traces=[],
+        loop=clientAsync.loop,
+        session=None,
+    )
+    # Initialize headers
+    mock_response._headers = {hdrs.CONTENT_TYPE: "application/json"}
+
+    # Test successful JSON response
+    mock_response.status = 200
+    mock_response._body = b'{"key": "value"}'
+    assert await clientAsync._handle_response(mock_response) == {"key": "value"}
+
+    # Test empty response
+    mock_response.status = 200
+    mock_response._body = b""
+    assert await clientAsync._handle_response(mock_response) == {}
+
+    # Test invalid JSON response
+    mock_response.status = 200
+    mock_response._body = b"invalid json"
+    with pytest.raises(BinanceRequestException):
+        await clientAsync._handle_response(mock_response)
+
+    # Test error status code
+    mock_response.status = 400
+    mock_response._body = b"error message"
+    with pytest.raises(BinanceAPIException):
+        await clientAsync._handle_response(mock_response)

@@ -5,7 +5,9 @@ from typing import Dict, Optional, List, Tuple, Union, Any
 
 import asyncio
 import hashlib
+import json
 import hmac
+import logging
 import time
 from Crypto.PublicKey import RSA, ECC
 from Crypto.Hash import SHA256
@@ -22,24 +24,32 @@ from .helpers import get_loop
 class BaseClient:
     API_URL = "https://api{}.binance.{}/api"
     API_TESTNET_URL = "https://testnet.binance.vision/api"
+    API_DEMO_URL = "https://demo-api.binance.com/api"
     MARGIN_API_URL = "https://api{}.binance.{}/sapi"
     WEBSITE_URL = "https://www.binance.{}"
     FUTURES_URL = "https://fapi.binance.{}/fapi"
     FUTURES_TESTNET_URL = "https://testnet.binancefuture.com/fapi"
+    FUTURES_DEMO_URL = "https://demo-fapi.binance.com/fapi"
     FUTURES_DATA_URL = "https://fapi.binance.{}/futures/data"
     FUTURES_DATA_TESTNET_URL = "https://testnet.binancefuture.com/futures/data"
     FUTURES_COIN_URL = "https://dapi.binance.{}/dapi"
     FUTURES_COIN_TESTNET_URL = "https://testnet.binancefuture.com/dapi"
+    FUTURES_COIN_DEMO_URL = "https://demo-dapi.binance.com/dapi"
     FUTURES_COIN_DATA_URL = "https://dapi.binance.{}/futures/data"
     FUTURES_COIN_DATA_TESTNET_URL = "https://testnet.binancefuture.com/futures/data"
     OPTIONS_URL = "https://eapi.binance.{}/eapi"
     OPTIONS_TESTNET_URL = "https://testnet.binanceops.{}/eapi"
     PAPI_URL = "https://papi.binance.{}/papi"
     WS_API_URL = "wss://ws-api.binance.{}/ws-api/v3"
-    WS_API_TESTNET_URL = "wss://testnet.binance.vision/ws-api/v3"
+    WS_API_TESTNET_URL = "wss://ws-api.testnet.binance.vision/ws-api/v3"
+    WS_API_DEMO_URL = "wss://demo-ws-api.binance.com/ws-api/v3"
     WS_FUTURES_URL = "wss://ws-fapi.binance.{}/ws-fapi/v1"
     WS_FUTURES_TESTNET_URL = "wss://testnet.binancefuture.com/ws-fapi/v1"
-    PUBLIC_API_VERSION = "v1"
+    WS_FUTURES_DEMO_URL = "wss://testnet.binancefuture.com/ws-fapi/v1"
+    WS_FUTURES_COIN_URL = "wss://ws-dapi.binance.{}/ws-dapi/v1"
+    WS_FUTURES_COIN_TESTNET_URL = "wss://testnet.binancefuture.com/ws-dapi/v1"
+    WS_FUTURES_COIN_DEMO_URL = "wss://testnet.binancefuture.com/ws-dapi/v1"
+    PUBLIC_API_VERSION = "v3"
     PRIVATE_API_VERSION = "v3"
     MARGIN_API_VERSION = "v1"
     MARGIN_API_VERSION2 = "v2"
@@ -146,8 +156,8 @@ class BaseClient:
     MINING_TO_FIAT = "MINING_C2C"
 
     ## order ids
-    SPOT_ORDER_PREFIX = "x-HNA2TXFJ"
-    CONTRACT_ORDER_PREFIX = "x-Cb7ytekJ"
+    SPOT_ORDER_PREFIX = "x-TKT5PX2F"
+    CONTRACT_ORDER_PREFIX = "x-cvBPrNm9"
 
     def __init__(
         self,
@@ -157,10 +167,12 @@ class BaseClient:
         tld: str = "com",
         base_endpoint: str = BASE_ENDPOINT_DEFAULT,
         testnet: bool = False,
+        demo: bool = False,
         private_key: Optional[Union[str, Path]] = None,
         private_key_pass: Optional[str] = None,
         loop: Optional[asyncio.AbstractEventLoop] = None,
         time_unit: Optional[str] = None,
+        verbose: bool = False,
     ):
         """Binance API Client constructor
 
@@ -178,10 +190,19 @@ class BaseClient:
         :type private_key_pass: optional - str
         :param time_unit: Time unit to use for requests. Supported values: "MILLISECOND", "MICROSECOND"
         :type time_unit: optional - str
+        :param verbose: Enable verbose logging for debugging
+        :type verbose: bool
 
         """
 
         self.tld = tld
+        self.verbose = verbose
+        self.logger = logging.getLogger(__name__)
+
+        # Set logger level based on verbose flag
+        # Users can override this by configuring logging externally
+        if verbose:
+            self.logger.setLevel(logging.DEBUG)
         self.API_URL = self.API_URL.format(base_endpoint, tld)
         self.MARGIN_API_URL = self.MARGIN_API_URL.format(base_endpoint, tld)
         self.WEBSITE_URL = self.WEBSITE_URL.format(tld)
@@ -201,15 +222,35 @@ class BaseClient:
         self._requests_params = requests_params
         self.response = None
         self.testnet = testnet
+        self.demo = demo
         self.timestamp_offset = 0
-        ws_api_url = self.WS_API_TESTNET_URL if testnet else self.WS_API_URL.format(tld)
+        ws_api_url = self.WS_API_URL.format(tld)
+        if testnet:
+            ws_api_url = self.WS_API_TESTNET_URL
+        elif demo:
+            ws_api_url = self.WS_API_DEMO_URL
         if self.TIME_UNIT:
             ws_api_url += f"?timeUnit={self.TIME_UNIT}"
-        self.ws_api = WebsocketAPI(url=ws_api_url, tld=tld)
-        ws_future_url = (
-            self.WS_FUTURES_TESTNET_URL if testnet else self.WS_FUTURES_URL.format(tld)
+        # Extract proxy from requests_params for WebSocket connections
+        https_proxy = None
+        if requests_params and 'proxies' in requests_params:
+            https_proxy = requests_params['proxies'].get('https') or requests_params['proxies'].get('http')
+        
+        self.ws_api = WebsocketAPI(url=ws_api_url, tld=tld, https_proxy=https_proxy)
+        ws_future_url = self.WS_FUTURES_URL.format(tld)
+        if testnet:
+            ws_future_url = self.WS_FUTURES_TESTNET_URL
+        elif demo:
+            ws_future_url = self.WS_FUTURES_DEMO_URL
+        self.ws_future = WebsocketAPI(url=ws_future_url, tld=tld, https_proxy=https_proxy)
+        ws_future_coin_url = self.WS_FUTURES_COIN_URL.format(tld)
+        if testnet:
+            ws_future_coin_url = self.WS_FUTURES_COIN_TESTNET_URL
+        elif demo:
+            ws_future_coin_url = self.WS_FUTURES_COIN_DEMO_URL
+        self.ws_future_coin = WebsocketAPI(
+            url=ws_future_coin_url, tld=tld, https_proxy=https_proxy
         )
-        self.ws_future = WebsocketAPI(url=ws_future_url, tld=tld)
         self.loop = loop or get_loop()
 
     def _get_headers(self) -> Dict:
@@ -250,6 +291,8 @@ class BaseClient:
         url = self.API_URL
         if self.testnet:
             url = self.API_TESTNET_URL
+        elif self.demo:
+            url = self.API_DEMO_URL
         v = self.PRIVATE_API_VERSION if signed else version
         return url + "/" + v + "/" + path
 
@@ -273,6 +316,8 @@ class BaseClient:
         url = self.FUTURES_URL
         if self.testnet:
             url = self.FUTURES_TESTNET_URL
+        elif self.demo:
+            url = self.FUTURES_DEMO_URL
         options = {
             1: self.FUTURES_API_VERSION,
             2: self.FUTURES_API_VERSION2,
@@ -290,6 +335,8 @@ class BaseClient:
         url = self.FUTURES_COIN_URL
         if self.testnet:
             url = self.FUTURES_COIN_TESTNET_URL
+        elif self.demo:
+            url = self.FUTURES_COIN_DEMO_URL
         options = {
             1: self.FUTURES_API_VERSION,
             2: self.FUTURES_API_VERSION2,
@@ -326,6 +373,18 @@ class BaseClient:
         dictionary = dict((key, value) for key, value in list_tuples)
         return dictionary
 
+    def _require_tld(self, required_tld: str, endpoint_name: str = "endpoint") -> None:
+        """Validate client is configured for required TLD.
+
+        :param required_tld: The required TLD (e.g., "us")
+        :param endpoint_name: Description of the endpoint for error messages
+        :raises BinanceRegionException: If the client TLD doesn't match
+        """
+        if self.tld != required_tld:
+            from binance.exceptions import BinanceRegionException
+
+            raise BinanceRegionException(required_tld, self.tld, endpoint_name)
+
     def _ed25519_signature(self, query_string: str):
         assert self.PRIVATE_KEY
         res = b64encode(
@@ -350,7 +409,7 @@ class BaseClient:
                 sig_func = self._rsa_signature
             else:
                 sig_func = self._ed25519_signature
-        query_string = "&".join([f"{d[0]}={d[1]}" for d in self._order_params(data)])
+        query_string = "&".join([f"{d[0]}={_urlencode.quote(d[1]) if d[0] == 'symbol' else d[1]}" for d in self._order_params(data)])
         res = sig_func(query_string)
         return self.encode_uri_component(res) if uri_encode else res
 
@@ -369,8 +428,25 @@ class BaseClient:
                 sig_func = self._rsa_signature
             else:
                 sig_func = self._ed25519_signature
-        query_string = urlencode(data)
-        return sig_func(query_string)
+        # Structured values (e.g. the user data stream `filter`) are signed as
+        # compact JSON with sorted keys and are not url-encoded.
+        parts = []
+        for key, value in data.items():
+            if isinstance(value, (dict, list)):
+                value = json.dumps(value, separators=(",", ":"), sort_keys=True)
+                parts.append(f"{key}={value}")
+            else:
+                parts.append(urlencode({key: value}))
+        return sig_func("&".join(parts))
+
+    @staticmethod
+    def _plain_text_response(exc):
+        """Some endpoints (e.g. signing the TradFi agreement) answer with the plain
+        text ``SUCCESS`` instead of JSON. Turn that into a dict, re-raise otherwise."""
+        text = str(getattr(exc, "message", "")).replace("Invalid Response:", "").strip()
+        if text.upper() == "SUCCESS":
+            return {"msg": text}
+        raise exc
 
     async def _ws_futures_api_request(self, method: str, signed: bool, params: dict):
         """Send request and wait for response"""
@@ -388,6 +464,28 @@ class BaseClient:
         self.loop = get_loop()
         return self.loop.run_until_complete(
             self._ws_futures_api_request(method, signed, params)
+        )
+
+    async def _ws_futures_coin_api_request(
+        self, method: str, signed: bool, params: dict
+    ):
+        """Send request to the COIN-M futures WS API and wait for response"""
+        id = params.pop("id", self.uuid22())
+        payload = {
+            "id": id,
+            "method": method,
+            "params": params,
+        }
+        if signed:
+            payload["params"] = self._sign_ws_params(params, self._generate_signature)
+        return await self.ws_future_coin.request(id, payload)
+
+    def _ws_futures_coin_api_request_sync(
+        self, method: str, signed: bool, params: dict
+    ):
+        self.loop = get_loop()
+        return self.loop.run_until_complete(
+            self._ws_futures_coin_api_request(method, signed, params)
         )
 
     async def _make_sync(self, method):
@@ -490,7 +588,7 @@ class BaseClient:
         # if get request assign data array to params value for requests lib
         if data and (method == "get" or force_params):
             kwargs["params"] = "&".join(
-                "%s=%s" % (data[0], data[1]) for data in kwargs["data"]
+                "%s=%s" % (data[0], _urlencode.quote(data[1]) if data[0] == 'symbol' else data[1]) for data in kwargs["data"]
             )
             del kwargs["data"]
 

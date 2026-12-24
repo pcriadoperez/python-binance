@@ -1,7 +1,13 @@
 import pytest
+import sys
 
-
-pytestmark = [pytest.mark.options, pytest.mark.asyncio]
+pytestmark = [
+    pytest.mark.options,
+    pytest.mark.asyncio,
+    pytest.mark.skipif(
+        sys.version_info < (3, 8), reason="websockets_proxy Python 3.8+"
+    ),
+]
 
 
 @pytest.fixture
@@ -51,6 +57,7 @@ async def test_options_recent_trades(liveClientAsync, options_symbol):
     await liveClientAsync.options_recent_trades(symbol=options_symbol)
 
 
+@pytest.mark.skip(reason="Endpoint removed from Binance options API")
 async def test_options_historical_trades(liveClientAsync, options_symbol):
     await liveClientAsync.options_historical_trades(symbol=options_symbol)
 
