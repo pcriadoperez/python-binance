@@ -205,7 +205,7 @@ async def test_swap_id_async():
     with aioresponses() as m:
 
         def handler(url, **kwargs):
-            assert "x-cvBPrNm9" in kwargs["data"]
+            assert "x-cvBPrNm9" in kwargs["data"][0][1]
 
         url_pattern = re.compile(r"https://fapi\.binance\.com/fapi/v1/order")
         m.post(
