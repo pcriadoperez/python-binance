@@ -149,6 +149,9 @@ class ReconnectingWebsocket:
 
     async def _kill_read_loop(self):
         self.ws_state = WSListenerState.EXITING
+        if self.ws:
+            # Wakes up the read loop, which otherwise waits up to TIMEOUT for a message
+            await self.ws.close()
         while self._handle_read_loop:
             await sleep(0.1)
         self._log.debug("Finished killing read_loop")
@@ -233,6 +236,9 @@ class ReconnectingWebsocket:
                     ConnectionClosedOK,
                     BinanceWebsocketClosed,
                 ) as e:
+                    if self.ws_state == WSListenerState.EXITING:
+                        # we closed the connection ourselves
+                        continue
                     # reports errors and continue loop
                     self._log.error(f"{e.__class__.__name__} ({e})")
                     await self._propagate_error({
