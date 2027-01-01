@@ -1,0 +1,1436 @@
+[
+{
+"name": "create_margin_loan",
+"old": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/margin/loan",
+true
+]
+],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/margin/borrow-repay",
+true
+]
+]
+},
+{
+"name": "disable_fast_withdraw_switch",
+"old": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/disableFastWithdrawSwitch",
+true
+]
+],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/account/disableFastWithdrawSwitch",
+true
+]
+]
+},
+{
+"name": "enable_fast_withdraw_switch",
+"old": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/enableFastWithdrawSwitch",
+true
+]
+],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/account/enableFastWithdrawSwitch",
+true
+]
+]
+},
+{
+"name": "futures_v1_delete_batch_order",
+"old": [
+[
+"DELETE",
+"https://fapi.binance.com/fapi/v1/batchOrder",
+true
+]
+],
+"new": [
+[
+"DELETE",
+"https://fapi.binance.com/fapi/v1/batchOrders",
+true
+]
+]
+},
+{
+"name": "futures_v1_post_batch_order",
+"old": [
+[
+"POST",
+"https://fapi.binance.com/fapi/v1/batchOrder",
+true
+]
+],
+"new": [
+[
+"POST",
+"https://fapi.binance.com/fapi/v1/batchOrders",
+true
+]
+]
+},
+{
+"name": "futures_v1_put_batch_order",
+"old": [
+[
+"PUT",
+"https://fapi.binance.com/fapi/v1/batchOrder",
+true
+]
+],
+"new": [
+[
+"PUT",
+"https://fapi.binance.com/fapi/v1/batchOrders",
+true
+]
+]
+},
+{
+"name": "get_isolated_margin_symbol",
+"old": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/isolated/pair",
+true
+]
+],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/isolated/allPairs",
+true
+]
+]
+},
+{
+"name": "get_isolated_margin_tranfer_history",
+"old": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/isolated/transfer",
+true
+]
+],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/transfer",
+true
+]
+]
+},
+{
+"name": "get_margin_asset",
+"old": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/asset",
+false
+]
+],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/allAssets",
+false
+]
+]
+},
+{
+"name": "get_margin_dust_assets",
+"old": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/dust",
+true
+]
+],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/asset/dust-btc",
+true
+]
+]
+},
+{
+"name": "get_margin_dustlog",
+"old": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/dribblet",
+true
+]
+],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/asset/dribblet",
+true
+]
+]
+},
+{
+"name": "get_margin_loan_details",
+"old": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/loan",
+true
+]
+],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/borrow-repay",
+true
+]
+]
+},
+{
+"name": "get_margin_repay_details",
+"old": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/repay",
+true
+]
+],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/borrow-repay",
+true
+]
+]
+},
+{
+"name": "get_margin_symbol",
+"old": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/pair",
+false
+]
+],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/allPairs",
+false
+]
+]
+},
+{
+"name": "margin_v1_delete_margin_api_key",
+"old": [],
+"new": [
+[
+"DELETE",
+"https://api.binance.com/sapi/v1/margin/apiKey",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_address_verify_list",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/addressVerify/list",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_algo_futures_historical_orders",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/algo/futures/historicalOrders",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_algo_futures_open_orders",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/algo/futures/openOrders",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_algo_futures_sub_orders",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/algo/futures/subOrders",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_bfusd_account",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/bfusd/account",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_bfusd_history_rate_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/bfusd/history/rateHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_bfusd_history_redemption_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/bfusd/history/redemptionHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_bfusd_history_rewards_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/bfusd/history/rewardsHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_bfusd_history_subscription_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/bfusd/history/subscriptionHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_capital_withdraw_address_list",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/capital/withdraw/address/list",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_capital_withdraw_quota",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/capital/withdraw/quota",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_eth_staking_eth_history_rate_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/eth-staking/eth/history/rateHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_eth_staking_eth_quota",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/eth-staking/eth/quota",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_eth_staking_wbeth_history_unwrap_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/eth-staking/wbeth/history/unwrapHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_eth_staking_wbeth_history_wrap_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/eth-staking/wbeth/history/wrapHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_fiat_get_order_detail",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/fiat/get-order-detail",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_loan_vip_accrued_interest",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/loan/vip/accruedInterest",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_loan_vip_collateral_data",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/loan/vip/collateral/data",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_loan_vip_fixed_market",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/loan/vip/fixed/market",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_loan_vip_interest_rate_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/loan/vip/interestRateHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_loan_vip_request_data",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/loan/vip/request/data",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_localentity_questionnaire_requirements",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/localentity/questionnaire-requirements",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_margin_api_key",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/apiKey",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_margin_api_key_list",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/api-key-list",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_margin_limit_price_pairs",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/limit-price-pairs",
+false
+]
+]
+},
+{
+"name": "margin_v1_get_margin_list_schedule",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/list-schedule",
+false
+]
+]
+},
+{
+"name": "margin_v1_get_margin_my_prevented_matches",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/myPreventedMatches",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_margin_restricted_asset",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/restricted-asset",
+false
+]
+]
+},
+{
+"name": "margin_v1_get_margin_risk_based_liquidation_ratio",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/margin/risk-based-liquidation-ratio",
+false
+]
+]
+},
+{
+"name": "margin_v1_get_onchain_yields_account",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/onchain-yields/account",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_onchain_yields_locked_history_redemption_record",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/history/redemptionRecord",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_onchain_yields_locked_history_rewards_record",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/history/rewardsRecord",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_onchain_yields_locked_history_subscription_record",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/history/subscriptionRecord",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_onchain_yields_locked_list",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/list",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_onchain_yields_locked_personal_left_quota",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/personalLeftQuota",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_onchain_yields_locked_position",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/position",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_onchain_yields_locked_subscription_preview",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/subscriptionPreview",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_portfolio_account",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/portfolio/account",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_portfolio_asset_index_price",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/portfolio/asset-index-price",
+false
+]
+]
+},
+{
+"name": "margin_v1_get_portfolio_earn_asset_balance",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/portfolio/earn-asset-balance",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_portfolio_interest_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/portfolio/interest-history",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_portfolio_margin_asset_leverage",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/portfolio/margin-asset-leverage",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_portfolio_pm_loan",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/portfolio/pmLoan",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_portfolio_pmloan_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/portfolio/pmloan-history",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_portfolio_repay_futures_switch",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/portfolio/repay-futures-switch",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_rebate_tax_query",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/rebate/taxQuery",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_rwusd_account",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/rwusd/account",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_rwusd_history_rate_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/rwusd/history/rateHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_rwusd_history_redemption_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/rwusd/history/redemptionHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_rwusd_history_rewards_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/rwusd/history/rewardsHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_rwusd_history_subscription_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/rwusd/history/subscriptionHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_rwusd_quota",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/rwusd/quota",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_simple_earn_flexible_history_collateral_record",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/simple-earn/flexible/history/collateralRecord",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_simple_earn_flexible_history_rate_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/simple-earn/flexible/history/rateHistory",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_simple_earn_flexible_history_rewards_record",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/simple-earn/flexible/history/rewardsRecord",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_simple_earn_flexible_personal_left_quota",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/simple-earn/flexible/personalLeftQuota",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_simple_earn_flexible_subscription_preview",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/simple-earn/flexible/subscriptionPreview",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_simple_earn_locked_history_rewards_record",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/simple-earn/locked/history/rewardsRecord",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_simple_earn_locked_personal_left_quota",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/simple-earn/locked/personalLeftQuota",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_simple_earn_locked_subscription_preview",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/simple-earn/locked/subscriptionPreview",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_soft_staking_history_rewards_record",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/soft-staking/history/rewardsRecord",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_soft_staking_list",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/soft-staking/list",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_soft_staking_set",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/soft-staking/set",
+true
+]
+]
+},
+{
+"name": "margin_v1_get_spot_open_symbol_list",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v1/spot/open-symbol-list",
+false
+]
+]
+},
+{
+"name": "margin_v1_post_bfusd_redeem",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/bfusd/redeem",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_bfusd_subscribe",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/bfusd/subscribe",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_capital_withdraw_cancel",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/capital/withdraw/cancel",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_loan_vip_fixed_borrow",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/loan/vip/fixed/borrow",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_localentity_broker_withdraw_apply",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/localentity/broker/withdraw/apply",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_margin_api_key",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/margin/apiKey",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_onchain_yields_locked_redeem",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/redeem",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_onchain_yields_locked_set_auto_subscribe",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/setAutoSubscribe",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_onchain_yields_locked_set_redeem_option",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/setRedeemOption",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_onchain_yields_locked_subscribe",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/onchain-yields/locked/subscribe",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_portfolio_auto_collection",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/portfolio/auto-collection",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_portfolio_bnb_transfer",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/portfolio/bnb-transfer",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_portfolio_earn_asset_transfer",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/portfolio/earn-asset-transfer",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_portfolio_repay",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/portfolio/repay",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_portfolio_repay_futures_negative_balance",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/portfolio/repay-futures-negative-balance",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_rwusd_redeem",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/rwusd/redeem",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_rwusd_subscribe",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/rwusd/subscribe",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_simple_earn_flexible_set_auto_subscribe",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/simple-earn/flexible/setAutoSubscribe",
+true
+]
+]
+},
+{
+"name": "margin_v1_post_simple_earn_locked_set_auto_subscribe",
+"old": [],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/simple-earn/locked/setAutoSubscribe",
+true
+]
+]
+},
+{
+"name": "margin_v1_put_localentity_broker_deposit_provide_info",
+"old": [],
+"new": [
+[
+"PUT",
+"https://api.binance.com/sapi/v1/localentity/broker/deposit/provide-info",
+true
+]
+]
+},
+{
+"name": "margin_v1_put_margin_api_key_ip",
+"old": [],
+"new": [
+[
+"PUT",
+"https://api.binance.com/sapi/v1/margin/apiKey/ip",
+true
+]
+]
+},
+{
+"name": "margin_v2_get_loan_flexible_liquidation_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v2/loan/flexible/liquidation/history",
+true
+]
+]
+},
+{
+"name": "margin_v2_get_loan_interest_rate_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v2/loan/interestRateHistory",
+true
+]
+]
+},
+{
+"name": "margin_v2_get_localentity_deposit_history",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v2/localentity/deposit/history",
+true
+]
+]
+},
+{
+"name": "margin_v2_get_margin_capital_flow",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v2/margin/capital-flow",
+true
+]
+]
+},
+{
+"name": "margin_v2_get_portfolio_retail_collateral_rate",
+"old": [],
+"new": [
+[
+"GET",
+"https://api.binance.com/sapi/v2/portfolio/retail/collateralRate",
+false
+]
+]
+},
+{
+"name": "margin_v2_put_localentity_deposit_provide_info",
+"old": [],
+"new": [
+[
+"PUT",
+"https://api.binance.com/sapi/v2/localentity/deposit/provide-info",
+true
+]
+]
+},
+{
+"name": "options_v1_delete_listen_key",
+"old": [],
+"new": [
+[
+"DELETE",
+"https://eapi.binance.com/eapi/v1/listenKey",
+false
+]
+]
+},
+{
+"name": "options_v1_post_listen_key",
+"old": [],
+"new": [
+[
+"POST",
+"https://eapi.binance.com/eapi/v1/listenKey",
+false
+]
+]
+},
+{
+"name": "options_v1_put_listen_key",
+"old": [],
+"new": [
+[
+"PUT",
+"https://eapi.binance.com/eapi/v1/listenKey",
+false
+]
+]
+},
+{
+"name": "papi_v1_delete_cm_algo_all_open_orders",
+"old": [],
+"new": [
+[
+"DELETE",
+"https://papi.binance.com/papi/v1/cm/algo/allOpenOrders",
+true
+]
+]
+},
+{
+"name": "papi_v1_delete_cm_algo_order",
+"old": [],
+"new": [
+[
+"DELETE",
+"https://papi.binance.com/papi/v1/cm/algo/order",
+true
+]
+]
+},
+{
+"name": "papi_v1_get_cm_algo_algo_order",
+"old": [],
+"new": [
+[
+"GET",
+"https://papi.binance.com/papi/v1/cm/algo/algoOrder",
+true
+]
+]
+},
+{
+"name": "papi_v1_get_cm_algo_all_algo_orders",
+"old": [],
+"new": [
+[
+"GET",
+"https://papi.binance.com/papi/v1/cm/algo/allAlgoOrders",
+true
+]
+]
+},
+{
+"name": "papi_v1_get_cm_algo_open_algo_orders",
+"old": [],
+"new": [
+[
+"GET",
+"https://papi.binance.com/papi/v1/cm/algo/openAlgoOrders",
+true
+]
+]
+},
+{
+"name": "papi_v1_post_cm_algo_order",
+"old": [],
+"new": [
+[
+"POST",
+"https://papi.binance.com/papi/v1/cm/algo/order",
+true
+]
+]
+},
+{
+"name": "papi_v1_post_ping",
+"old": [
+[
+"POST",
+"https://papi.binance.com/papi/v1/ping",
+true
+]
+],
+"new": [
+[
+"GET",
+"https://papi.binance.com/papi/v1/ping",
+false
+]
+]
+},
+{
+"name": "repay_margin_loan",
+"old": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/margin/repay",
+true
+]
+],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/margin/borrow-repay",
+true
+]
+]
+},
+{
+"name": "transfer_margin_dust",
+"old": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/margin/dust",
+true
+]
+],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/asset/dust",
+true
+]
+]
+},
+{
+"name": "transfer_margin_to_spot",
+"old": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/margin/transfer",
+true
+]
+],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/asset/transfer",
+true
+]
+]
+},
+{
+"name": "transfer_spot_to_margin",
+"old": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/margin/transfer",
+true
+]
+],
+"new": [
+[
+"POST",
+"https://api.binance.com/sapi/v1/asset/transfer",
+true
+]
+]
+}
+]
