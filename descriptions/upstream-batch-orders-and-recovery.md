@@ -35,7 +35,8 @@ Bugs found by auditing the code, including a comparison of the request each sync
 
 **Testing**
 
-- `tests/test_live_batch_orders.py` places and cancels USD-M and COIN-M batch orders, sync and async. On futures testnet all four fail on master (-1130 and -1022) and pass here. Multiplex sockets with `time_unit` answer HTTP 400 on master and work here.
-- The other tests in that file need the live or demo hosts and have not run yet, because they are blocked where this was written. The CI of this pull request runs them.
+- `tests/test_live_batch_orders.py` has 12 tests against Binance. All passed in the CI jobs of this pull request that ran them (Python 3.8 and 3.9).
+- On futures testnet, the USD-M and COIN-M batch orders, sync and async, all fail on master (-1130 and -1022) and pass here. Multiplex sockets with `time_unit` answer HTTP 400 on master and work here.
+- The live tests also found that a request sent while the WebSocket API was reconnecting timed out, because it opened a second connection that nobody read. Requests now wait for the reconnect, up to 10 seconds. Closing a socket during a reconnect no longer hangs.
 - **Not tested live:** options batch orders and `margin_manual_liquidation`. Binance has no testnet for these that I could use.
-- The rest of the suite has no new failure compared with master on Python 3.13. Ruff and Pyright pass.
+- CI is red because of 15 tests that also fail on master. The rest of the suite has no new failure compared with master on Python 3.13. Ruff and Pyright pass.
