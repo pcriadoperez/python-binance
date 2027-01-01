@@ -17,9 +17,16 @@ def fetch(name, url, **params):
     return open(path, "rb").read()
 
 
-book = fetch("book.json", "https://api.binance.com/api/v3/depth", symbol="BTCUSDT", limit=5000)
-klines = fetch("klines.json", "https://api.binance.com/api/v3/klines", symbol="BTCUSDT", interval="1m", limit=1000)
-info = fetch("info.json", "https://api.binance.com/api/v3/exchangeInfo")
+# futures testnet is reachable where the live hosts are not
+T = "https://testnet.binancefuture.com/fapi/v1/"
+klines = fetch("klines.json", T + "klines", symbol="BTCUSDT", interval="1m", limit=1000)
+info = fetch("info.json", T + "exchangeInfo")
+# a made-up book with 5,000 levels per side, in the format of GET /api/v3/depth
+book = json.dumps({
+    "lastUpdateId": 1000,
+    "bids": [[f"{90000 - i * 0.01:.8f}", f"{1 + i % 7}.12300000"] for i in range(5000)],
+    "asks": [[f"{90000.01 + i * 0.01:.8f}", f"{1 + i % 5}.45600000"] for i in range(5000)],
+}).encode()
 from binance.client import Client
 from binance.async_client import AsyncClient
 from binance.ws.depthcache import DepthCache, DepthCacheManager
