@@ -13,6 +13,8 @@
 
 `tests/test_ws_api_resubscribe.py` runs against a local server and covers a reconnect with two sockets, a retry after a rejected subscribe and a closed socket. All three tests fail on master and pass here with websockets 13.1 and 17.4, as do the existing reconnect and error propagation tests. Pyright and Ruff pass.
 
-Not tested against Binance itself, as that needs API keys.
+`tests/test_live_resubscribe.py` drops the connection twice on demo trading and expects the events of a new order each time. It passed in the CI jobs of this pull request that ran it (Python 3.8 and 3.9).
 
-`tests/test_live_resubscribe.py` drops the connection twice on demo trading and expects the events of a new order each time. It has not run yet, because the host is blocked where this was written. The CI of this pull request runs it.
+CI is red because of 15 tests that also fail on master, and options tests that hit a rate limit ban of the CI proxy. `test_user_socket_filter` also failed once, because of an extra CANCELED event. Other runs share that demo account, which is the likely cause.
+
+Other requests sent while the connection is being restored can still time out, as on master. #1717 fixes that. The subscriptions are restored either way.
