@@ -26,7 +26,7 @@ def _orders(client, coin=False):
             "side": "BUY",
             "type": "LIMIT",
             "timeInForce": "GTC",
-            "quantity": str(quantity),
+            "quantity": quantity,
             "price": str(price),
             "reduceOnly": False,
         }
