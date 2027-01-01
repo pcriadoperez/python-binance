@@ -17,4 +17,4 @@
 
 CI is red because of 15 tests that also fail on master, and options tests that hit a rate limit ban of the CI proxy. `test_user_socket_filter` also failed once, because of an extra CANCELED event. Other runs share that demo account, which is the likely cause.
 
-Other requests sent while the connection is being restored can still fail, as on master. #1717 fixes that. The subscriptions are restored either way.
+**Merge #1717 first.** Without it, a request sent at the same moment as the reconnect can fail and, rarely, stop the read loop, so the subscription is lost. With both changes merged locally, the subscription came back in every run of that test.
