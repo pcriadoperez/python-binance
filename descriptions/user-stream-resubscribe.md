@@ -17,4 +17,4 @@
 
 CI is red because of 15 tests that also fail on master, and options tests that hit a rate limit ban of the CI proxy. `test_user_socket_filter` also failed once, because of an extra CANCELED event. Other runs share that demo account, which is the likely cause.
 
-Other requests sent while the connection is being restored can still time out, as on master. #1717 fixes that. The subscriptions are restored either way.
+Other requests sent while the connection is being restored can still fail, as on master. #1717 fixes that. The subscriptions are restored either way.
