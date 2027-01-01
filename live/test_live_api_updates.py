@@ -53,13 +53,12 @@ def test_futures_v1_batch_orders(demoClient):
 @pytest.mark.asyncio
 async def test_futures_v1_batch_orders_async(demoClientAsync, demoClient):
     c = demoClientAsync
-    compact = {"separators": (",", ":")}
     placed = await c.futures_v1_post_batch_order(
-        batchOrders=json.dumps(_orders(demoClient), **compact)
+        batchOrders=_orders(demoClient)
     )
     canceled = await c.futures_v1_delete_batch_order(
         symbol=SYMBOL,
-        orderIdList=json.dumps([order["orderId"] for order in placed], **compact),
+        orderIdList=[order["orderId"] for order in placed],
     )
     assert [order["status"] for order in canceled] == ["CANCELED"] * 2
 

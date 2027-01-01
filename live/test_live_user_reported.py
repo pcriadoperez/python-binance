@@ -65,7 +65,7 @@ def test_decimal_in_ws_api_request(demoClient):
         side="BUY",
         type="LIMIT",
         timeInForce="GTC",
-        quantity=Decimal("1"),
+        quantity=Decimal(1),
         price=Decimal(str(round(price * 0.8, 1))),
     )
     canceled = demoClient.futures_cancel_order(symbol="LTCUSDT", orderId=order["orderId"])
@@ -78,9 +78,10 @@ def test_decimal_in_ws_api_request(demoClient):
         (HistoricalKlinesType.FUTURES_COIN, "BTCUSD_PERP"),
         (HistoricalKlinesType.FUTURES_COIN_MARK_PRICE, "BTCUSD_PERP"),
         (HistoricalKlinesType.FUTURES_COIN_INDEX_PRICE, "BTCUSD"),
+        (HistoricalKlinesType.FUTURES_INDEX_PRICE, "BTCUSDT"),
     ],
 )
-def test_coin_historical_klines_over_200_days(liveClient, klines_type, symbol):
+def test_historical_klines_over_200_days(liveClient, klines_type, symbol):
     klines = liveClient.get_historical_klines(
         symbol, "1d", datetime(2023, 1, 1), datetime(2024, 6, 30), klines_type=klines_type
     )
