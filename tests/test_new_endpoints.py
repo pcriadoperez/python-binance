@@ -826,7 +826,9 @@ async def test_user_socket_filter(demoClientAsync):
         try:
             while True:
                 msg = await asyncio.wait_for(stream.recv(), timeout=5)
-                events.append((msg.get("e"), msg.get("x")))
+                # other CI jobs trade on the same account at the same time
+                if order["orderId"] == msg.get("i"):
+                    events.append((msg.get("e"), msg.get("x")))
         except asyncio.TimeoutError:
             pass
     # the NEW execution report is filtered out, only the cancel is delivered

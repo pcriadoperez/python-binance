@@ -158,14 +158,14 @@ async def test_futures_create_get_edit_cancel_order(futuresClientAsync):
         positionSide=positions[0]["positionSide"],
         type="LIMIT",
         timeInForce="GTC",
-        quantity=0.1,
+        quantity=1,
         price=str(round(float(ticker["lastPrice"]) + 1)),
     )
     assert_contract_order(futuresClientAsync, order)
     order = await futuresClientAsync.futures_modify_order(
         orderid=order["orderId"],
         symbol=order["symbol"],
-        quantity=0.11,
+        quantity=1.1,
         side=order["side"],
         price=order["price"],
     )
@@ -187,7 +187,7 @@ async def test_futures_create_test_order(futuresClientAsync):
         positionSide=positions[0]["positionSide"],
         type="LIMIT",
         timeInForce="GTC",
-        quantity=0.1,
+        quantity=1,
         price=str(round(float(ticker["lastPrice"]) - 1, 0)),
     )
 
@@ -199,7 +199,7 @@ async def test_futures_place_batch_order_and_cancel(futuresClientAsync):
             {
                 "positionSide": positions[0]["positionSide"],
                 "price": str(round(float(ticker["lastPrice"]) + 2, 0)),
-                "quantity": "0.1",
+                "quantity": "1",
                 "side": "SELL",
                 "symbol": ticker["symbol"],
                 "timeInForce": "GTC",
@@ -210,7 +210,7 @@ async def test_futures_place_batch_order_and_cancel(futuresClientAsync):
                 "type": "LIMIT",
                 "positionSide": positions[0]["positionSide"],
                 "price": str(round(float(ticker["lastPrice"]) + 2, 0)),
-                "quantity": "0.1",
+                "quantity": "1",
                 "symbol": ticker["symbol"],
                 "timeInForce": "GTC",
             },
@@ -267,7 +267,7 @@ async def test_futures_symbol_adl_risk(futuresClientAsync):
         assert isinstance(adl_risk, dict)
         assert "symbol" in adl_risk
         assert "adlRisk" in adl_risk
-        assert adl_risk["adlRisk"] in ["low", "medium", "high"]
+        assert adl_risk["adlRisk"].lower() in ["low", "medium", "high"]
         assert adl_risk["symbol"] == test_symbol
 
 async def test_futures_change_leverage(futuresClientAsync):

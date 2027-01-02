@@ -72,14 +72,14 @@ async def test_ws_futures_create_get_edit_cancel_order_with_orjson(futuresClient
         positionSide=positions[0]["positionSide"],
         type="LIMIT",
         timeInForce="GTC",
-        quantity=0.1,
+        quantity=1,
         price=str(float(ticker["bidPrice"]) + 5),
     )
     assert_contract_order(futuresClientAsync, order)
     order = await futuresClientAsync.ws_futures_edit_order(
         orderid=order["orderId"],
         symbol=order["symbol"],
-        quantity=0.11,
+        quantity=1.1,
         side=order["side"],
         price=order["price"],
     )
@@ -111,14 +111,14 @@ async def test_ws_futures_create_get_edit_cancel_order_without_orjson(
             positionSide=positions[0]["positionSide"],
             type="LIMIT",
             timeInForce="GTC",
-            quantity=0.1,
+            quantity=1,
             price=str(float(ticker["bidPrice"]) + 5),
         )
         assert_contract_order(futuresClientAsync, order)
         order = await futuresClientAsync.ws_futures_edit_order(
             orderid=order["orderId"],
             symbol=order["symbol"],
-            quantity=0.11,
+            quantity=1.1,
             side=order["side"],
             price=order["price"],
         )

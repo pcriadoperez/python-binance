@@ -25,7 +25,13 @@ logger.setLevel(logging.DEBUG)
 client = Client(api_key, api_secret, {"proxies": proxies})
 exchange_info = client.get_exchange_info()
 symbols = [info['symbol'].lower() for info in exchange_info['symbols']]
-streams = [f"{symbol}@bookTicker" for symbol in symbols][0:100]  # Take first 800 symbols
+streams = [f"{symbol}@bookTicker" for symbol in symbols][0:100]  # Take first 100 symbols
+# Mark prices are sent every second on the default "market" path of the futures
+# streams. Book tickers are only sent on the "public" path.
+futures_streams = [
+    f"{symbol}@markPrice@1s"
+    for symbol in ("btcusdt", "ethusdt", "bnbusdt", "xrpusdt", "ltcusdt")
+]
 
 def test_threaded_socket_manager():
     logger.debug("Starting test_threaded_socket_manager")
@@ -113,8 +119,8 @@ def test_many_symbols_adequate_queue():
     try:
         logger.debug("Starting ThreadedWebsocketManager")
         twm.start()
-        logger.debug("Starting futures multiplex socket with %d streams", len(streams))
-        twm.start_futures_multiplex_socket(callback=handle_message, streams=streams)
+        logger.debug("Starting futures multiplex socket with %d streams", len(futures_streams))
+        twm.start_futures_multiplex_socket(callback=handle_message, streams=futures_streams)
         logger.debug("Waiting 10 seconds for messages")
         time.sleep(10)
         
@@ -149,8 +155,8 @@ def test_slow_async_callback_no_error():
     try:
         logger.debug("Starting ThreadedWebsocketManager")
         twm.start()
-        logger.debug("Starting futures multiplex socket with %d streams", len(streams))
-        twm.start_futures_multiplex_socket(callback=slow_async_callback, streams=streams)
+        logger.debug("Starting futures multiplex socket with %d streams", len(futures_streams))
+        twm.start_futures_multiplex_socket(callback=slow_async_callback, streams=futures_streams)
         logger.debug("Waiting 10 seconds for messages")
         time.sleep(10)
         

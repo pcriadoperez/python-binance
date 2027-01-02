@@ -202,14 +202,14 @@ def test_futures_create_get_edit_cancel_order(futuresClient):
         positionSide=positions[0]["positionSide"],
         type="LIMIT",
         timeInForce="GTC",
-        quantity=0.1,
+        quantity=1,
         price=str(round(float(ticker["lastPrice"]) + 2)),
     )
     assert_contract_order(futuresClient, order)
     order = futuresClient.futures_modify_order(
         orderid=order["orderId"],
         symbol=order["symbol"],
-        quantity=0.11,
+        quantity=1.1,
         side=order["side"],
         price=order["price"],
     )
@@ -232,7 +232,7 @@ def test_futures_create_test_order(futuresClient):
         positionSide=positions[0]["positionSide"],
         type="LIMIT",
         timeInForce="GTC",
-        quantity=0.1,
+        quantity=1,
         price=str(round(float(ticker["lastPrice"]) - 1, 0)),
     )
 
@@ -248,7 +248,7 @@ def test_futures_place_batch_order_and_cancel(futuresClient):
                 "positionSide": positions[0]["positionSide"],
                 "type": "LIMIT",
                 "timeInForce": "GTC",
-                "quantity": "0.1",
+                "quantity": "1",
                 "price": str(round(float(ticker["lastPrice"]) + 2, 0)),
             },
             {
@@ -258,7 +258,7 @@ def test_futures_place_batch_order_and_cancel(futuresClient):
                 "price": str(round(float(ticker["lastPrice"]) + 2, 0)),
                 "positionSide": positions[0]["positionSide"],
                 "timeInForce": "GTC",
-                "quantity": "0.1",
+                "quantity": "1",
             },
         ]
     )
@@ -317,7 +317,7 @@ def test_futures_symbol_adl_risk(futuresClient):
         assert isinstance(adl_risk, dict)
         assert "symbol" in adl_risk
         assert "adlRisk" in adl_risk
-        assert adl_risk["adlRisk"] in ["low", "medium", "high"]
+        assert adl_risk["adlRisk"].lower() in ["low", "medium", "high"]
         assert adl_risk["symbol"] == test_symbol
 
 

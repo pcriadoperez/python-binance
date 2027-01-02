@@ -67,7 +67,7 @@ async def test_socket_spot_user_data_time_unit_microseconds():
     ts1 = bm.user_socket()
     async with ts1:
         await clientAsync.create_order(
-            symbol="LTCUSDT", side="BUY", type="MARKET", quantity=0.1
+            symbol="LTCUSDT", side="BUY", type="MARKET", quantity=1
         )
         trade = await ts1.recv()
         assert len(str(trade["E"])) >= 16, "Time should be in microseconds (16+ digits)"
@@ -84,7 +84,7 @@ async def test_socket_spot_user_data_time_unit_milliseconds():
     ts1 = bm.user_socket()
     async with ts1:
         await clientAsync.create_order(
-            symbol="LTCUSDT", side="BUY", type="MARKET", quantity=0.1
+            symbol="LTCUSDT", side="BUY", type="MARKET", quantity=1
         )
         trade = await ts1.recv()
         assert len(str(trade["E"])) == 13, "Time should be in milliseconds (13 digits)"
